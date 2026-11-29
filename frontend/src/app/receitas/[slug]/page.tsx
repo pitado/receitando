@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { cache, type CSSProperties } from "react";
 
 import { CookTogetherButton } from "@/components/recipe/CookTogetherButton";
 import { RecipeArtwork } from "@/components/art/RecipeArtwork";
@@ -21,6 +21,7 @@ import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 const BASE_URL = "https://receitando.miguelpita.com.br";
+const getRecipe = cache((slug: string) => getRecipeBySlug(slug));
 function cleanSnippet(value: string): string {
   return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
 }
@@ -29,18 +30,19 @@ function recipeSearchDescription(recipe: Recipe): string {
   const title = cleanSnippet(recipe.title);
   const raw = cleanSnippet(recipe.description || "");
   // Evita usar listas de etapas e marcadores de preparo como descrição de busca.
-  const usable = raw && !/^(modo de preparo|ingredientes|\\d+[.)]|passo a passo\\s*[:;])/i.test(raw)
-    ? raw.split(/(?:modo de preparo|ingredientes)\\s*[:;]/i)[0].trim()
+  const usable = raw && !/^(modo de preparo|ingredientes|\d+[.)]|passo a passo\s*[:;])/i.test(raw)
+    ? raw.split(/(?:modo de preparo|ingredientes)\s*[:;]/i)[0].trim()
     : "";
-  const intro = usable.length >= 35 ? usable : `Aprenda a fazer ${title} em casa com ingredientes e modo de preparo explicados passo a passo.`;
+  const intro = usable.length >= 35 ? usable : `Confira ${title} no Receitando e descubra os ingredientes disponíveis para preparar o prato em casa.`;
   const extra = recipe.prepMinutes > 0 ? ` Pronto em ${recipe.prepMinutes} minutos.` : "";
-  return (intro + extra).slice(0, 158).trim();
+  const snippet = intro + extra;
+  return snippet.length <= 158 ? snippet : `${snippet.slice(0, 155).replace(/\s+\S*$/, "").trim()}…`;
 }
 
 export async function generateMetadata({ params }: RecipeDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   try {
-    const recipe = await getRecipeBySlug(slug);
+    const recipe = await getRecipe(slug);
     const description = recipeSearchDescription(recipe);
     const url = `${BASE_URL}/receitas/${encodeURIComponent(recipe.slug)}`;
     return {
@@ -51,8 +53,11 @@ export async function generateMetadata({ params }: RecipeDetailPageProps): Promi
       twitter: { card: "summary_large_image", title: recipe.title, description, images: recipe.imageUrl ? [recipe.imageUrl] : undefined },
       robots: { index: true, follow: true },
     };
-  } catch {
-    return { title: "Receita não encontrada", robots: { index: false, follow: true } };
+  } catch (error: unknown) {
+    if (error instanceof ApiError && error.status === 404) {
+      return { title: "Receita não encontrada", robots: { index: false, follow: true } };
+    }
+    throw error;
   }
 }
 interface RecipeDetailPageProps { params: Promise<{ slug: string }>; }
@@ -66,7 +71,7 @@ function getInstructionSteps(instructions: Recipe["instructions"]): string[] {
 export default async function RecipeDetailPage({ params }: RecipeDetailPageProps) {
   const { slug } = await params;
   let recipe: Recipe | null = null;
-  try { recipe = await getRecipeBySlug(slug); } catch (error: unknown) { if (error instanceof ApiError && error.status === 404) notFound(); }
+  try { recipe = await getRecipe(slug); } catch (error: unknown) { if (error instanceof ApiError && error.status === 404) notFound(); }
   if (!recipe) return <div className="container page-shell"><ErrorState message="Não foi possível abrir esta receita agora. Confira se a API está ligada e tente novamente." /></div>;
 
   const instructionSteps = getInstructionSteps(recipe.instructions);
@@ -75,12 +80,22 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
   const hasImageCredit = Boolean(recipe.imageUrl && (imageAttribution?.author || imageAttribution?.source || imageAttribution?.license || imageAttribution?.pageUrl));
   const transitionStyle = recipe.imageUrl ? ({ viewTransitionName: `recipe-image-${recipe.id}` } as CSSProperties) : undefined;
 
+  const recipeUrl = `${BASE_URL}/receitas/${encodeURIComponent(recipe.slug)}`;
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Receitas", item: `${BASE_URL}/receitas` },
+      { "@type": "ListItem", position: 2, name: recipe.title, item: recipeUrl },
+    ],
+  };
   const structuredRecipe = {
     "@context": "https://schema.org",
     "@type": "Recipe",
     name: recipe.title,
     description: recipeSearchDescription(recipe),
-    url: `${BASE_URL}/receitas/${encodeURIComponent(recipe.slug)}`,
+    url: recipeUrl,
+    ...(recipe.mealType ? { recipeCategory: recipe.mealType } : {}),
     ...(recipe.imageUrl ? { image: [recipe.imageUrl] } : {}),
     ...(recipe.prepMinutes > 0 ? { totalTime: `PT${recipe.prepMinutes}M` } : {}),
     ...(recipe.servings > 0 ? { recipeYield: `${recipe.servings} porções` } : {}),
@@ -90,7 +105,8 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
   };
   return (
     <article className={`container page-shell ${styles.page}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredRecipe).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
+      {recipe.imageUrl && recipe.ingredients.length > 0 && instructionSteps.length > 0 ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredRecipe).replace(/</g, "\\u003c") }} /> : null}
       <nav aria-label="Navegação estrutural" className={styles.breadcrumb}><Link href="/receitas">Receitas</Link><span aria-hidden="true">/</span><span aria-current="page">{recipe.title}</span></nav>
       <header className={styles.header}>
         <div className={styles.intro}>
@@ -109,7 +125,7 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
           {recipe.tags.length > 0 ? <div className={styles.tags}>{recipe.tags.map((tag) => <span key={tag}>{tag}</span>)}</div> : null}
         </div>
         <div aria-label={`Foto de ${recipe.title}`} className={styles.visual} style={transitionStyle}>
-          {recipe.imageUrl ? <><Image alt={imageAttribution?.alt || recipe.title} className={styles.recipeImage} fill sizes="(min-width: 800px) 45vw, 100vw" src={recipe.imageUrl} />{hasImageCredit ? <p className={styles.imageCredit}>Imagem: {imageAttribution?.author || imageAttribution?.source || "Wikimedia Commons"}{imageAttribution?.pageUrl ? <> · <a href={imageAttribution.pageUrl} rel="noreferrer" target="_blank">fonte <RecipeArtwork kind="arrow" size={14} /></a></> : null}{imageAttribution?.license ? <> · {imageAttribution.license}</> : null}{imageAttribution?.licenseUrl ? <> · <a href={imageAttribution.licenseUrl} rel="noreferrer" target="_blank">licença <RecipeArtwork kind="arrow" size={14} /></a></> : null}</p> : null}</> : <><span className={styles.plate}><span /></span><p>Feita com o que já mora na sua cozinha.</p></>}
+          {recipe.imageUrl ? <><Image alt={imageAttribution?.alt || recipe.title} className={styles.recipeImage} fill preload sizes="(min-width: 800px) 45vw, 100vw" src={recipe.imageUrl} />{hasImageCredit ? <p className={styles.imageCredit}>Imagem: {imageAttribution?.author || imageAttribution?.source || "Wikimedia Commons"}{imageAttribution?.pageUrl ? <> · <a href={imageAttribution.pageUrl} rel="noreferrer" target="_blank">fonte <RecipeArtwork kind="arrow" size={14} /></a></> : null}{imageAttribution?.license ? <> · {imageAttribution.license}</> : null}{imageAttribution?.licenseUrl ? <> · <a href={imageAttribution.licenseUrl} rel="noreferrer" target="_blank">licença <RecipeArtwork kind="arrow" size={14} /></a></> : null}</p> : null}</> : <><span className={styles.plate}><span /></span><p>Feita com o que já mora na sua cozinha.</p></>}
         </div>
       </header>
 
