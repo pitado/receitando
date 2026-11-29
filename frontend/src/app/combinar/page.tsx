@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "O que cozinhar com os ingredientes que você tem?",
+  title: "Receitas por ingredientes: o que cozinhar com o que você tem?",
   description: "Informe os ingredientes que você tem em casa e descubra quais receitas consegue preparar, o que ainda falta e novas ideias para aproveitar seus alimentos.",
   alternates: { canonical: "https://receitando.miguelpita.com.br/combinar" },
+  openGraph: {
+    title: "Receitas por ingredientes | Receitando",
+    description: "Informe o que você tem em casa e descubra quais receitas consegue preparar.",
+    url: "https://receitando.miguelpita.com.br/combinar",
+    type: "website", locale: "pt_BR", siteName: "Receitando",
+  },
   robots: { index: true, follow: true },
 };
 
