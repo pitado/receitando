@@ -14,7 +14,9 @@ import { RecipeShoppingList } from "@/components/recipe/RecipeShoppingList";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { formatIngredientAmount, formatPrepTime } from "@/lib/format";
 import { ApiError } from "@/services/api-client";
-import { getRecipeBySlug } from "@/services/recipes.service";
+import { getRecipeBySlug, listRecipes } from "@/services/recipes.service";
+import { collectionsForRecipe, relatedFromCollections, type RecipeLink } from "@/lib/recipe-collections";
+import { RecipeDiscoveryCards } from "@/components/recipe/RecipeDiscoveryCards";
 import type { Recipe, RecipeDifficulty } from "@/types/recipe";
 
 import styles from "./page.module.css";
@@ -25,7 +27,15 @@ function cleanSnippet(value: string): string {
   return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
 }
 
+const searchTitles: Record<string, string> = {
+  "santa-receita-cuscuz-de-inhame-com-coco": "Como fazer cuscuz de inhame com coco",
+  "santa-receita-bolo-tipo-pullman": "Bolo tipo Pullman: como fazer em casa",
+  "santa-receita-bolotone-fofinho": "Bolotone fofinho: receita para o Natal",
+  "santa-receita-brevidade-de-maizena": "Brevidade de maizena: como fazer",
+};
+
 function recipeSearchDescription(recipe: Recipe): string {
+  if (recipe.slug === "santa-receita-cuscuz-de-inhame-com-coco") return "Aprenda como fazer cuscuz de inhame com coco. Confira os ingredientes, as quantidades e o modo de preparo passo a passo.";
   const title = cleanSnippet(recipe.title);
   const raw = cleanSnippet(recipe.description || "");
   // Evita usar listas de etapas e marcadores de preparo como descrição de busca.
@@ -42,13 +52,14 @@ export async function generateMetadata({ params }: RecipeDetailPageProps): Promi
   try {
     const recipe = await getRecipeBySlug(slug);
     const description = recipeSearchDescription(recipe);
+    const title = searchTitles[recipe.slug] ?? recipe.title;
     const url = `${BASE_URL}/receitas/${encodeURIComponent(recipe.slug)}`;
     return {
-      title: recipe.title,
+      title,
       description,
       alternates: { canonical: url },
-      openGraph: { title: `${recipe.title} | Receitando`, siteName: "Receitando", description, url, type: "article", locale: "pt_BR", images: recipe.imageUrl ? [{ url: recipe.imageUrl, alt: recipe.title }] : undefined },
-      twitter: { card: "summary_large_image", title: recipe.title, description, images: recipe.imageUrl ? [recipe.imageUrl] : undefined },
+      openGraph: { title: `${title} | Receitando`, siteName: "Receitando", description, url, type: "article", locale: "pt_BR", images: recipe.imageUrl ? [{ url: recipe.imageUrl, alt: recipe.title }] : undefined },
+      twitter: { card: "summary_large_image", title, description, images: recipe.imageUrl ? [recipe.imageUrl] : undefined },
       robots: { index: true, follow: true },
     };
   } catch {
@@ -70,6 +81,21 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
   if (!recipe) return <div className="container page-shell"><ErrorState message="Não foi possível abrir esta receita agora. Confira se a API está ligada e tente novamente." /></div>;
 
   const instructionSteps = getInstructionSteps(recipe.instructions);
+  const collections = collectionsForRecipe(recipe.slug);
+  let related: (RecipeLink & { imageUrl?: string | null; prepMinutes?: number })[] = relatedFromCollections(recipe.slug);
+  if (related.length) {
+    related = (await Promise.all(related.map(async item => {
+      try { return await getRecipeBySlug(item.slug, AbortSignal.timeout(3500)); } catch { return null; }
+    }))).filter(item => item !== null);
+  } else {
+    const keyword = recipe.ingredients.find(item => !item.isStaple && item.normalizedName.length >= 4 && !/^(sal|agua|oleo|acucar|farinha|ovo|ovos)( |$)/.test(item.normalizedName))?.normalizedName;
+    if (keyword) {
+      try {
+        const catalog = await listRecipes({ query: keyword, limit: 8, sort: "relevance", signal: AbortSignal.timeout(3500) });
+        related = catalog.items.filter(item => item.slug !== recipe.slug).slice(0, 4);
+      } catch { /* A receita principal continua disponível. */ }
+    }
+  }
   const isExternalRecipe = Boolean(recipe.source.externalSource || recipe.source.url);
   const imageAttribution = recipe.image;
   const hasImageCredit = Boolean(recipe.imageUrl && (imageAttribution?.author || imageAttribution?.source || imageAttribution?.license || imageAttribution?.pageUrl));
@@ -119,6 +145,8 @@ export default async function RecipeDetailPage({ params }: RecipeDetailPageProps
       </div>
       <section aria-label="Ferramentas da receita" className={styles.tools}><RecipeShoppingList ingredients={recipe.ingredients} /><RecipeAdapter ingredients={recipe.ingredients} recipeSlug={recipe.slug} servings={recipe.servings} /></section>
       <RecipeCommunity recipeId={recipe.id} />
+      {related.length > 0 ? <section aria-labelledby="related-title" className={styles.discovery}><h2 id="related-title">Receitas relacionadas</h2><RecipeDiscoveryCards recipes={related} /></section> : null}
+      <section aria-labelledby="discover-title" className={styles.discovery}><h2 id="discover-title">O que mais podemos cozinhar?</h2><p>Explore outras ideias com os ingredientes que você tem em casa.</p><nav aria-label="Coleções de receitas">{collections.map(collection => <p key={collection.slug}><Link href={`/colecoes/${collection.slug}`}>{collection.title} →</Link></p>)}<p><Link href="/combinar">Encontrar receitas pelos meus ingredientes →</Link></p>{!collections.some(collection => collection.slug === "natal") ? <p><Link href="/colecoes/natal">Receitas de Natal →</Link></p> : null}</nav></section>
     </article>
   );
 }

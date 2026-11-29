@@ -24,6 +24,8 @@ export function Footer() {
           <nav aria-label="Navegação do rodapé" className={styles.homeLinks}>
             <Link href="/receitas">Receitas</Link>
             <Link href="/combinar">Combinar</Link>
+            <Link href="/colecoes/natal">Receitas de Natal</Link>
+            <Link href="/colecoes/inhame">Receitas com inhame</Link>
             <Link href="/despensa">Despensa</Link>
             <Link href="/favoritos">Favoritos</Link>
           </nav>
