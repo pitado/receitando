@@ -1,5 +1,9 @@
 name: Sincronizar receitas Santa Receita
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/catalog-sync/santa-receita-request.txt'
   pull_request:
     paths:
       - 'backend/worker-prototype/scripts/sync-santa-receita*'
@@ -47,7 +51,7 @@ jobs:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: backend/worker-prototype
@@ -63,8 +67,8 @@ jobs:
         env:
           POSTGRES_IMPORT_URL: ${{ secrets.NEON_IMPORT_URL }}
           SANTA_PAGES: ${{ inputs.pages || 64 }}
-          SANTA_MAX_NEW: ${{ inputs.max_new || 50 }}
-          ALLOW_SANTA_WRITE: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'schedule' && vars.SANTA_RECIPE_AUTO_IMPORT == 'true') }}
+          SANTA_MAX_NEW: ${{ github.event_name == 'push' && 1000 || inputs.max_new || 50 }}
+          ALLOW_SANTA_WRITE: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'schedule' && vars.SANTA_RECIPE_AUTO_IMPORT == 'true') }}
         shell: bash
         run: |
           if [[ "$ALLOW_SANTA_WRITE" == 'true' ]]; then
