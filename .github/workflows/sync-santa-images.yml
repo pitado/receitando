@@ -1,0 +1,70 @@
+name: Sincronizar fotos Santa Receita
+on:
+  pull_request:
+    paths:
+      - 'backend/worker-prototype/scripts/sync-santa-images*'
+      - '.github/workflows/sync-santa-images.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/catalog-sync/santa-images-request.txt'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Gravar fotos no R2 e Neon?'
+        type: boolean
+        default: false
+      limit:
+        description: 'Máximo de receitas sem foto a consultar'
+        type: number
+        default: 500
+  schedule:
+    - cron: '43 8 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: santa-recipe-images
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/worker-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/sync-santa-images.test.mjs
+      - name: Testar uma foto real sem gravar
+        run: node scripts/sync-santa-images.mjs --probe
+  sync:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: backend/worker-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/worker-prototype/package-lock.json
+      - run: npm ci --omit=dev
+      - name: Preencher imagens faltantes
+        env:
+          POSTGRES_IMPORT_URL: ${{ secrets.NEON_IMPORT_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SANTA_IMAGE_LIMIT: ${{ github.event_name == 'push' && 2000 || inputs.limit || 500 }}
+          ALLOW_SANTA_IMAGE_WRITE: ${{ github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.apply) }}
+        run: |
+          if [[ "$ALLOW_SANTA_IMAGE_WRITE" == 'true' ]]; then
+            node scripts/sync-santa-images.mjs --apply
+          else
+            node scripts/sync-santa-images.mjs
+          fi
