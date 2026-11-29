@@ -1,0 +1,1 @@
+2026-11-29: Importação inicial completa das receitas autorizadas Santa Receita; solicitada pelo proprietário. Limite de 1000 novas receitas, sem sobrescrever registros existentes.
