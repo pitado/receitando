@@ -120,7 +120,7 @@ async function main() {
   const probe=process.argv.includes("--probe");
   const max=Number(process.env.SANTA_IMAGE_LIMIT||"500");
   if(!Number.isSafeInteger(max)||max<1||max>2000)throw new Error("Limite inválido");
-  if(apply && (!process.env.POSTGRES_IMPORT_URL || process.env.ALLOW_SANTA_IMAGE_WRITE!=="true" || !process.env.CLOUDFLARE_API_TOKEN || !process.env.CLOUDFLARE_ACCOUNT_ID))throw new Error("Credenciais ou autorização de escrita ausentes");
+  if(apply && (!process.env.POSTGRES_IMPORT_URL || process.env.ALLOW_SANTA_IMAGE_WRITE!=="true"))throw new Error("Credenciais ou autorização de escrita ausentes");
   let client;
   const stats={mode:apply?"apply":probe?"probe":"dry-run",pending:0,processed:0,updated:0,valid:0,skipped:0,errors:0};
   try{
@@ -151,7 +151,9 @@ async function main() {
         if(apply){
           // Prefixo já servido pelo Worker; subpasta exclusiva do catálogo.
           const key="submissions/catalog/santa-receita/"+createHash("sha256").update(bytes).digest("hex")+"."+type.ext;
-          const url=await upload(bytes,type,key);
+          // O CDN autorizado já consta na configuração de imagens e CSP do frontend.
+          // Reutilizar a URL validada evita duplicar centenas de objetos e dependência de escrita R2.
+          const url=new URL(image.url).hostname==="pqqojywezkftgvmkqxye.supabase.co" ? image.url : await upload(bytes,type,key);
           const updated=await client.query("UPDATE recipes SET image_url=$1,image_source='Santa Receita',image_author=$2,image_page_url=$3,image_license=$4,image_alt=$5,updated_at=$6 WHERE id=$7 AND image_url IS NULL AND external_source='santareceita.com.br'",[url,image.author,row.source_url,LICENSE,row.title,new Date().toISOString(),row.id]);
           stats.updated+=updated.rowCount;
         }
