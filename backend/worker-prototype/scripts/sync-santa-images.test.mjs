@@ -16,3 +16,11 @@ test("validates image binary signatures",()=>{
   assert.equal(imageType(Buffer.alloc(50)),null);
   assert.equal(imageType(Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(20)])).ext,"jpg");
 });
+
+test("accepts only the verified CDN path and content hash",()=>{
+  const cdn="https://pqqojywezkftgvmkqxye.supabase.co/storage/v1/object/public/recipe-images/imported/"+"a".repeat(64);
+  assert.equal(safeImageUrl(cdn),cdn);
+  assert.equal(extractImage(html([cdn]),"pate-de-peixe").url,cdn);
+  assert.equal(safeImageUrl(cdn+"?x=1"),null);
+  assert.equal(safeImageUrl(cdn.replace("/imported/","/other/")),null);
+});
