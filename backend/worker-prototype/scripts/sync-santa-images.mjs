@@ -20,7 +20,10 @@ function name(value) {
 export function safeImageUrl(value) {
   try {
     const url = new URL(value,BASE);
-    if (url.protocol !== "https:" || url.port || url.username || url.password ||
+    if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
+    // CDN constatado no JSON-LD da fonte e já utilizado pelas receitas do Receitando.
+    if (url.hostname === "pqqojywezkftgvmkqxye.supabase.co" && /^\/storage\/v1\/object\/public\/recipe-images\/imported\/[a-f0-9]{64}$/i.test(url.pathname) && !url.search && !url.hash) return url.href;
+    if (
       !["santareceita.com.br","www.santareceita.com.br"].includes(url.hostname) ||
       !/\.(jpe?g|png|webp)$/i.test(url.pathname) ||
       !/^\/(?:wp-content\/uploads\/|uploads\/|images\/|img\/|storage\/)/i.test(url.pathname) ||
@@ -36,7 +39,7 @@ export function extractImage(html, expectedSlug) {
   }
   const recipe = nodes.find(node=>[node["@type"]].flat().includes("Recipe"));
   if (process.argv.includes("--probe")) {
-    console.log("Recipe image diagnostic:",JSON.stringify({name:recipe?.name,url:recipe?.url,image:recipe?.image,og:[...html.matchAll(/<meta\b[^>]*\b(?:property|name)=["']og:image["'][^>]*>/gi)].map(m=>m[0].slice(0,500))}).slice(0,2500));
+    console.log("Recipe image diagnostic:",JSON.stringify({name:recipe?.name,url:recipe?.url,image:recipe?.image}).slice(0,1500));
   }
   if (!recipe || !name(recipe.name) || !expectedSlug) return null;
   if (recipe.url && slugOf(recipe.url) !== expectedSlug) return null;
