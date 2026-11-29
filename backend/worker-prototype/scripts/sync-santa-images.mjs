@@ -35,6 +35,9 @@ export function extractImage(html, expectedSlug) {
     try {nodes.push(...flatten(JSON.parse(block[1].trim())));} catch {}
   }
   const recipe = nodes.find(node=>[node["@type"]].flat().includes("Recipe"));
+  if (process.argv.includes("--probe")) {
+    console.log("Recipe image diagnostic:",JSON.stringify({name:recipe?.name,url:recipe?.url,image:recipe?.image,og:[...html.matchAll(/<meta\b[^>]*\b(?:property|name)=["']og:image["'][^>]*>/gi)].map(m=>m[0].slice(0,500))}).slice(0,2500));
+  }
   if (!recipe || !name(recipe.name) || !expectedSlug) return null;
   if (recipe.url && slugOf(recipe.url) !== expectedSlug) return null;
   for (const candidate of [recipe.image].flat()) {
