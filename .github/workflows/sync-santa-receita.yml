@@ -1,0 +1,74 @@
+name: Sincronizar receitas Santa Receita
+on:
+  pull_request:
+    paths:
+      - 'backend/worker-prototype/scripts/sync-santa-receita*'
+      - '.github/workflows/sync-santa-receita.yml'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Gravar receitas novas no Neon de produção?'
+        type: boolean
+        default: false
+      pages:
+        description: 'Páginas do catálogo a consultar (1–100)'
+        type: number
+        default: 64
+      max_new:
+        description: 'Máximo de receitas novas por execução (1–1000)'
+        type: number
+        default: 50
+  schedule:
+    - cron: '23 7 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: santa-receita-catalog-sync
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/worker-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test scripts/sync-santa-receita.test.mjs
+      - name: Validar formato real da fonte sem banco
+        if: github.event_name == 'pull_request'
+        env:
+          SANTA_PAGES: '1'
+          SANTA_MAX_NEW: '2'
+        run: node scripts/sync-santa-receita.mjs
+  sync:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: backend/worker-prototype
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/worker-prototype/package-lock.json
+      - run: npm ci --omit=dev
+      - name: Sincronizar catálogo autorizado
+        env:
+          POSTGRES_IMPORT_URL: ${{ secrets.NEON_IMPORT_URL }}
+          SANTA_PAGES: ${{ inputs.pages || 64 }}
+          SANTA_MAX_NEW: ${{ inputs.max_new || 50 }}
+          ALLOW_SANTA_WRITE: ${{ (github.event_name == 'workflow_dispatch' && inputs.apply) || (github.event_name == 'schedule' && vars.SANTA_RECIPE_AUTO_IMPORT == 'true') }}
+        shell: bash
+        run: |
+          if [[ "$ALLOW_SANTA_WRITE" == 'true' ]]; then
+            node scripts/sync-santa-receita.mjs --apply
+          else
+            node scripts/sync-santa-receita.mjs
+          fi
