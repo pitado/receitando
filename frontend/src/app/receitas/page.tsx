@@ -12,9 +12,15 @@ import type {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Receitas",
+  title: "Receitas fáceis e rápidas para o dia a dia",
   description: "Explore receitas fáceis, rápidas, doces e salgadas. Encontre ingredientes, tempo de preparo e passo a passo para cozinhar em casa.",
   alternates: { canonical: "https://receitando.miguelpita.com.br/receitas" },
+  openGraph: {
+    title: "Receitas fáceis e rápidas para o dia a dia | Receitando",
+    description: "Explore receitas doces e salgadas, com ingredientes e modo de preparo.",
+    url: "https://receitando.miguelpita.com.br/receitas",
+    type: "website", locale: "pt_BR", siteName: "Receitando",
+  },
 };
 
 const INITIAL_RECIPE_LIMIT = 36;
@@ -130,11 +136,30 @@ export default async function RecipesPage({ searchParams }: RecipesPageProps) {
     errorMessage = getCatalogError(error);
   }
 
+  const isMainCatalog = !query && !source && !mealType && !difficulty && !maxPrepMinutes && !firstParam(params.sort);
+  const itemList = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: catalog.items.map((recipe, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: `https://receitando.miguelpita.com.br/receitas/${encodeURIComponent(recipe.slug)}`,
+    })),
+  };
+
   return (
-    <RecipesCatalog
-      catalogTotal={catalogTotal}
-      initialCatalog={catalog}
-      initialError={errorMessage}
-    />
+    <>
+      {isMainCatalog && catalog.items.length > 0 ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList).replace(/</g, "\\u003c") }}
+        />
+      ) : null}
+      <RecipesCatalog
+        catalogTotal={catalogTotal}
+        initialCatalog={catalog}
+        initialError={errorMessage}
+      />
+    </>
   );
 }
