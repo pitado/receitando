@@ -15,7 +15,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https://upload.wikimedia.org https://pqqojywezkftgvmkqxye.supabase.co https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev https://api.receitando.miguelpita.com.br http://localhost:8787",
       "font-src 'self' data:",
       "style-src 'self' 'unsafe-inline'",
-      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com/beacon.min.js",
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com/beacon.min.js https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
       "connect-src 'self' https://cloudflareinsights.com https://api.receitando.miguelpita.com.br wss://api.receitando.miguelpita.com.br http://localhost:8787 ws://localhost:8787",
       "object-src 'none'",
     ].join("; "),
