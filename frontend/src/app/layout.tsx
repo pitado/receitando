@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   applicationName: "Receitando",
   openGraph: { type: "website", locale: "pt_BR", siteName: "Receitando", title: "Receitando — Receitas para o seu dia a dia", description: "Descubra receitas e aproveite os ingredientes que você já tem em casa.", url: "https://receitando.miguelpita.com.br" },
   robots: { index: true, follow: true },
-  other: { "google-adsense-account": "ca-pub-4784530753957751" },
+  other: { "google-adsense-account": "ca-pub-9122880780778148" },
 };
 
 interface RootLayoutProps { children: ReactNode; }
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html className={[inter.variable, fraunces.variable, bowlby.variable, onest.variable].join(" ")} lang="pt-BR">
       <head>
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4784530753957751" crossOrigin="anonymous" />
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9122880780778148" crossOrigin="anonymous" />
       </head>
       <body>
         <a className="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
