@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 };
 
 const originalUrl = "https://blog.kutelo.com.br/receita/mousse-de-limao";
-const imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Sobremesa_de_mousse_de_lim%C3%A3o_com_bombom_de_chocolate.jpg/1024px-Sobremesa_de_mousse_de_lim%C3%A3o_com_bombom_de_chocolate.jpg";
+const imageUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Sobremesa_de_mousse_de_lim%C3%A3o_com_bombom_de_chocolate.jpg/960px-Sobremesa_de_mousse_de_lim%C3%A3o_com_bombom_de_chocolate.jpg";
 const imageSource = "https://commons.wikimedia.org/wiki/File:Sobremesa_de_mousse_de_lim%C3%A3o_com_bombom_de_chocolate.jpg";
-const kuteloUrl = "https://kutelo.com.br/";
+const kuteloUrl = "https://www.kutelo.com.br/";
+const kuteloIcon = "https://www.kutelo.com.br/icons/favicon.svg";
 
 export default function KuteloPreviewPage() {
   return (
@@ -35,7 +36,7 @@ export default function KuteloPreviewPage() {
           </dl>
           <div className={styles.tags}><span>Limão</span><span>Sobremesa gelada</span><span>Sem forno</span></div>
           <div style={{ borderTop: "1px solid #ffffff40", paddingTop: 16, display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
-            <div style={{ background: "#fbf2e8", color: "var(--home-cafe)", width: 49, height: 49, display: "grid", placeItems: "center", fontSize: 25, fontWeight: 850, borderRadius: 13 }}>K</div>
+            <span style={{ background: "#fff", width: 54, height: 54, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 13 }}><Image unoptimized src={kuteloIcon} alt="" width={38} height={38} style={{ objectFit: "contain" }}/></span>
             <div style={{ flex: "1 1 160px" }}>
               <p className={styles.sourceNote}>Crédito editorial</p>
               <p style={{ margin: "4px 0", fontWeight: 750 }}>Kutelo Blog · Waldemir Melo</p>
@@ -43,9 +44,9 @@ export default function KuteloPreviewPage() {
             </div>
           </div>
         </div>
-        <figure className={styles.visual} style={{ margin: 0 }}>
-          <Image unoptimized src={imageUrl} alt="Mousse de limão servida como sobremesa" fill sizes="(min-width: 800px) 45vw, 100vw" className={styles.recipeImage} style={{ objectFit: "contain" }}/>
-          <figcaption className={styles.imageCredit}>Foto ilustrativa: <a href={imageSource} target="_blank" rel="noreferrer">Simplus Menegati</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></figcaption>
+        <figure className={styles.visual} style={{ margin: 0, minWidth: 0, width: "100%", overflow: "hidden", background: "#e9c9a0" }}>
+          <Image unoptimized src={imageUrl} alt="Mousse de limão com cobertura de chocolate, fotografia ilustrativa" fill sizes="(min-width: 800px) 45vw, 100vw" className={styles.recipeImage} style={{ objectFit: "cover" }} loading="eager"/>
+          <figcaption className={styles.imageCredit}>Foto ilustrativa (variação com chocolate): <a href={imageSource} target="_blank" rel="noreferrer">Simplus Menegati</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></figcaption>
         </figure>
       </header>
 
@@ -64,14 +65,14 @@ export default function KuteloPreviewPage() {
         </section>
       </div>
 
-      <aside aria-label="Proposta de divulgação do Kutelo" style={{ background: "var(--home-cafe-esc)", color: "#fbf2e8", borderRadius: 26, padding: "clamp(24px, 4.2vw, 48px)", display: "flex", flexWrap: "wrap", gap: 26, alignItems: "center" }}>
+      <aside aria-label="Proposta de divulgação do Kutelo" style={{ background: "#fff", color: "#272727", border: "1px solid var(--home-linha)", borderRadius: 24, padding: "clamp(24px, 4.2vw, 48px)", display: "flex", flexWrap: "wrap", gap: 26, alignItems: "center" }}>
         <div style={{ flex: "1 1 360px", minWidth: 0 }}>
-          <p style={{ color: "var(--home-gema)", fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 800, margin: "0 0 15px" }}>Receitando + Kutelo · Proposta de parceria</p>
-          <div style={{ fontSize: "clamp(30px, 4vw, 44px)", fontWeight: 850, letterSpacing: "-.06em", lineHeight: 1, marginBottom: 12 }}>kutelo<span style={{ color: "var(--home-mel)" }}>.</span></div>
+          <p style={{ color: "#686868", fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", fontWeight: 800, margin: "0 0 15px" }}>Receitando + Kutelo · Proposta de parceria</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 13, marginBottom: 20 }}><Image unoptimized src={kuteloIcon} alt="" width={56} height={56} style={{ objectFit: "contain", flexShrink: 0 }}/><div><p style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-.045em", lineHeight: 1.2, margin: 0 }}>Kutelo</p><p style={{ fontSize: 12, color: "#686868", margin: "4px 0 0" }}>Sistema de gestão para restaurantes</p></div></div>
           <h2 style={{ fontFamily: "var(--font-editorial), Georgia, serif", fontWeight: 600, fontSize: "clamp(22px, 3vw, 32px)", margin: "0 0 10px", letterSpacing: "-.03em" }}>Mais tempo para o seu restaurante.</h2>
-          <p style={{ margin: 0, maxWidth: 540, color: "#efdbc7", lineHeight: 1.65 }}>Conheça o sistema de gestão para restaurantes, lanchonetes e delivery. Organize sua operação em um só lugar.</p>
+          <p style={{ margin: 0, maxWidth: 540, color: "#505050", lineHeight: 1.65 }}>Conheça o sistema de gestão para restaurantes, lanchonetes e delivery. Organize sua operação em um só lugar.</p>
         </div>
-        <a href={kuteloUrl} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 12, background: "var(--home-mel)", color: "var(--home-cafe-esc)", padding: "16px 24px", borderRadius: 12, textDecoration: "none", fontWeight: 800 }}>Conhecer o Kutelo <RecipeArtwork kind="arrow" size={18}/></a>
+        <a href={kuteloUrl} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 12, background: "#272727", color: "#ffffff", padding: "16px 24px", borderRadius: 12, textDecoration: "none", fontWeight: 800 }}>Conhecer o Kutelo <RecipeArtwork kind="arrow" size={18}/></a>
       </aside>
       <p style={{ textAlign: "center", fontSize: 12, color: "var(--home-cinza)", margin: 0 }}>Prévia editorial para avaliação da parceria. Fora do catálogo público de receitas.</p>
     </article>
