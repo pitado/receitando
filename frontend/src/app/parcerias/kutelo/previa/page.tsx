@@ -17,6 +17,11 @@ const imageSource = "https://commons.wikimedia.org/wiki/File:Sobremesa_de_mousse
 const kuteloUrl = "https://www.kutelo.com.br/";
 const kuteloIcon = "https://www.kutelo.com.br/icons/favicon.svg";
 const kuteloLaranja = "#f97316";
+const kuteloLaranjaEscuro = "#c2410c";
+const kuteloCreme = "#fff7ed";
+const kuteloBorda = "#fed7aa";
+const kuteloTinta = "#1c1917";
+const kuteloFonte = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 const etapas: { titulo: string; texto: string }[] = [
   { titulo: "Lista em lote", texto: "O Receitando envia a lista das receitas do Kutelo Blog que deseja republicar." },
@@ -42,7 +47,16 @@ const iconeKutelo = (tamanho: number, caixa: number, raio: number): ReactNode =>
   </span>
 );
 
-const botaoKutelo: CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, background: kuteloLaranja, color: "#fff", padding: "14px 22px", borderRadius: 12, textDecoration: "none", fontWeight: 800, whiteSpace: "nowrap" };
+function MarcaKutelo({ icone, texto, cor = kuteloTinta }: { icone: number; texto: number; cor?: string }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: Math.round(icone * 0.28), fontFamily: kuteloFonte }}>
+      <Image unoptimized src={kuteloIcon} alt="" width={icone} height={icone} style={{ objectFit: "contain", flexShrink: 0 }}/>
+      <span style={{ fontSize: texto, fontWeight: 800, letterSpacing: "-.035em", lineHeight: 1, color: cor }}>Kutelo</span>
+    </span>
+  );
+}
+
+const botaoKutelo: CSSProperties = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 10, background: kuteloTinta, color: "#fff", padding: "15px 24px", borderRadius: 12, textDecoration: "none", fontWeight: 800, whiteSpace: "nowrap", fontFamily: kuteloFonte };
 
 export default function KuteloPreviewPage() {
   return (
@@ -81,12 +95,12 @@ export default function KuteloPreviewPage() {
 
       <section aria-label="Espaço de destaque do Kutelo — faixa no topo da receita">
         <RotuloEspaco>Espaço Kutelo · sugestão 1 — faixa abaixo do título</RotuloEspaco>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16, background: "#fff", border: "1px solid var(--home-linha)", borderLeft: `5px solid ${kuteloLaranja}`, borderRadius: 16, padding: "16px clamp(16px, 3vw, 24px)" }}>
-          {iconeKutelo(30, 40, 10)}
-          <p style={{ flex: "1 1 240px", margin: 0, color: "#3a3a3a", lineHeight: 1.5 }}>
-            <strong style={{ color: "#1f1f1f" }}>Tem restaurante, lanchonete ou delivery?</strong> O Kutelo reúne PDV, cardápio digital e app próprio, sem comissão por pedido.
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 20px", background: kuteloCreme, border: `1px solid ${kuteloBorda}`, borderLeft: `6px solid ${kuteloLaranja}`, borderRadius: 16, padding: "16px clamp(16px, 3vw, 24px)", fontFamily: kuteloFonte }}>
+          <MarcaKutelo icone={30} texto={21}/>
+          <p style={{ flex: "1 1 240px", margin: 0, color: "#44403c", lineHeight: 1.5, fontSize: 15 }}>
+            <strong style={{ color: kuteloTinta }}>Tem restaurante, lanchonete ou delivery?</strong> PDV, cardápio digital e app próprio, sem comissão por pedido.
           </p>
-          <a href={kuteloUrl} target="_blank" rel="noreferrer" style={{ color: kuteloLaranja, fontWeight: 800, textUnderlineOffset: 4, whiteSpace: "nowrap" }}>Conhecer o Kutelo <RecipeArtwork kind="arrow" size={14}/></a>
+          <a href={kuteloUrl} target="_blank" rel="noreferrer" style={{ color: kuteloLaranjaEscuro, fontWeight: 800, textUnderlineOffset: 4, whiteSpace: "nowrap" }}>Conhecer o Kutelo <RecipeArtwork kind="arrow" size={14}/></a>
         </div>
       </section>
 
@@ -107,19 +121,16 @@ export default function KuteloPreviewPage() {
 
       <section aria-label="Espaço de destaque do Kutelo — bloco ao fim da receita">
         <RotuloEspaco>Espaço Kutelo · sugestão 2 — bloco ao fim da receita</RotuloEspaco>
-        <div style={{ background: "#fff", color: "#272727", border: "1px solid var(--home-linha)", borderRadius: 24, padding: "clamp(24px, 4.2vw, 48px)", display: "flex", flexWrap: "wrap", gap: 26, alignItems: "center" }}>
-          <div style={{ flex: "1 1 360px", minWidth: 0 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 13, marginBottom: 20 }}>
-              <Image unoptimized src={kuteloIcon} alt="" width={56} height={56} style={{ objectFit: "contain", flexShrink: 0 }}/>
-              <div>
-                <p style={{ fontSize: 26, fontWeight: 800, letterSpacing: "-.045em", lineHeight: 1.2, margin: 0 }}>Kutelo</p>
-                <p style={{ fontSize: 12, color: "#686868", margin: "4px 0 0" }}>Sistema para restaurantes</p>
-              </div>
-            </div>
-            <h2 style={{ fontFamily: "var(--font-editorial), Georgia, serif", fontWeight: 600, fontSize: "clamp(22px, 3vw, 32px)", margin: "0 0 10px", letterSpacing: "-.03em" }}>Venda mais, sem comissão por pedido.</h2>
-            <p style={{ margin: 0, maxWidth: 560, color: "#505050", lineHeight: 1.65 }}>PDV, cardápio digital, cozinha, delivery e app próprio para o seu restaurante, tudo no navegador. Teste grátis por 7 dias.</p>
+        <div style={{ background: kuteloLaranja, color: kuteloTinta, borderRadius: 24, padding: "clamp(24px, 4.2vw, 48px)", display: "flex", flexWrap: "wrap", gap: 26, alignItems: "center", fontFamily: kuteloFonte, position: "relative", overflow: "hidden" }}>
+          <span aria-hidden="true" style={{ position: "absolute", right: -60, top: -60, width: 220, height: 220, borderRadius: 999, background: "#ffffff1f" }}/>
+          <div style={{ flex: "1 1 360px", minWidth: 0, position: "relative" }}>
+            <span style={{ display: "inline-flex", background: "#fff", borderRadius: 14, padding: "10px 16px 10px 12px", marginBottom: 22, boxShadow: "0 6px 18px #7c2d1226" }}>
+              <MarcaKutelo icone={34} texto={26}/>
+            </span>
+            <h2 style={{ fontFamily: kuteloFonte, fontWeight: 800, fontSize: "clamp(24px, 3.2vw, 34px)", lineHeight: 1.15, margin: "0 0 10px", letterSpacing: "-.035em", color: kuteloTinta }}>Venda mais, sem comissão por pedido.</h2>
+            <p style={{ margin: 0, maxWidth: 560, color: "#292524", lineHeight: 1.6, fontSize: 16 }}>PDV, cardápio digital, cozinha, delivery e app próprio para o seu restaurante, tudo no navegador. Teste grátis por 7 dias.</p>
           </div>
-          <a href={kuteloUrl} target="_blank" rel="noreferrer" style={botaoKutelo}>Conhecer o Kutelo <RecipeArtwork kind="arrow" size={18}/></a>
+          <a href={kuteloUrl} target="_blank" rel="noreferrer" style={{ ...botaoKutelo, position: "relative" }}>Conhecer o Kutelo <RecipeArtwork kind="arrow" size={18}/></a>
         </div>
       </section>
 
