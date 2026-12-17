@@ -12,7 +12,7 @@ const securityHeaders = [
       "base-uri 'self'",
       "form-action 'self'",
       "frame-ancestors 'none'",
-      "img-src 'self' data: blob: https://upload.wikimedia.org https://www.kutelo.com.br https://pqqojywezkftgvmkqxye.supabase.co https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev https://api.receitando.miguelpita.com.br http://localhost:8787",
+      "img-src 'self' data: blob: https://upload.wikimedia.org https://www.kutelo.com.br https://pub-1a04fc2fd85e4e16b000e3652fdd0d1c.r2.dev https://pqqojywezkftgvmkqxye.supabase.co https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev https://api.receitando.miguelpita.com.br http://localhost:8787",
       "font-src 'self' data:",
       "style-src 'self' 'unsafe-inline'",
       "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com/beacon.min.js https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
