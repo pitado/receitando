@@ -217,7 +217,9 @@
   background: #edd7ba;
   border-radius: 21px;
   min-height: 250px;
+  min-width: 0;
   padding: 0;
+  width: 100%;
 }
 .visual::before,.visual::after { display:none; }
 .imageCredit {
