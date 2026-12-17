@@ -46,14 +46,14 @@ function RotuloEspaco({ children }: { children: ReactNode }) {
 function IconeKutelo({ tamanho }: { tamanho: number }) {
   return (
     <span aria-hidden="true" style={{ width: tamanho, height: tamanho, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: Math.round(tamanho * 0.3), background: kuteloDegrade, boxShadow: "0 6px 16px rgba(249, 115, 22, .35)" }}>
-      <Image unoptimized src={kuteloIcon} alt="" width={tamanho} height={tamanho} style={{ width: "100%", height: "100%", objectFit: "contain" }}/>
+      <Image unoptimized src={kuteloIcon} alt="" width={Math.round(tamanho * 0.61)} height={Math.round(tamanho * 0.61)} style={{ objectFit: "contain" }}/>
     </span>
   );
 }
 
 function MarcaKutelo({ icone, texto }: { icone: number; texto: number }) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: Math.round(icone * 0.3), fontFamily: kuteloFonte }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: Math.round(icone * 0.28), fontFamily: kuteloFonte }}>
       <IconeKutelo tamanho={icone}/>
       <span style={{ fontSize: texto, fontWeight: 900, letterSpacing: "-.02em", lineHeight: 1, color: kuteloTinta }}>Kutelo</span>
     </span>
